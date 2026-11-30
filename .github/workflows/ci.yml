@@ -19,4 +19,4 @@ jobs:
       - name: Validate the capsule library
         run: node src/cli.js validate
       - name: Run tests
-        run: node --test test/
+        run: node --test test/*.test.js

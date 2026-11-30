@@ -8,7 +8,7 @@
   "files": ["src", "capsules", "profiles", "README.md", "LICENSE"],
   "engines": { "node": ">=18" },
   "scripts": {
-    "test": "node --test test/",
+    "test": "node --test test/*.test.js",
     "validate": "node src/cli.js validate"
   },
   "keywords": ["mcp", "model-context-protocol", "claude", "chatgpt", "agent", "config"],
