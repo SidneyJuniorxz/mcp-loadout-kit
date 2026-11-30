@@ -71,12 +71,15 @@ function validateCapsule(raw, file) {
 
   assertNoLiteralSecrets(raw, where);
 
+  for (const key of ['scopes', 'tools']) {
+    if (raw[key] !== undefined && (!Array.isArray(raw[key]) || raw[key].some(v => typeof v !== 'string'))) throw new Issue(where, `${key} must be an array of strings`);
+  }
   const t = raw.transport;
   if (!t || typeof t !== 'object') throw new Issue(where, '"transport" is required');
 
   if (t.type === 'stdio') {
     if (!t.command) throw new Issue(where, 'a stdio transport needs "command"');
-    if (t.args && !Array.isArray(t.args)) throw new Issue(where, '"transport.args" must be an array');
+    if (t.args !== undefined && (!Array.isArray(t.args) || t.args.some(v => typeof v !== 'string'))) throw new Issue(where, '"transport.args" must be an array');
   } else if (t.type === 'http') {
     let url;
     try {
@@ -84,8 +87,9 @@ function validateCapsule(raw, file) {
     } catch {
       throw new Issue(where, `"transport.url" is not a URL: ${t.url}`);
     }
-    const local = url.hostname === 'localhost' || url.hostname === '127.0.0.1' || url.hostname === '::1';
-    if (url.protocol !== 'https:' && !local) {
+    const local = url.hostname === 'localhost' || url.hostname === '127.0.0.1' || url.hostname === '[::1]';
+    if (url.username || url.password || url.search || url.hash) throw new Issue(where, 'transport URL must not contain credentials, query or fragment');
+    if (url.protocol !== 'https:' && !(local && url.protocol === 'http:')) {
       throw new Issue(where, 'a remote transport must use https');
     }
   } else {
@@ -150,8 +154,9 @@ function validateProfile(raw, file, capsules) {
     }
 
     const tools = ref.tools ?? capsule.tools;
+    if (!Array.isArray(granted) || !Array.isArray(tools) || [...granted, ...tools].some(v => typeof v !== 'string')) throw new Issue(where, 'profile scopes and tools must be arrays of strings');
     for (const tool of tools) {
-      if (capsule.tools.length && !capsule.tools.includes(tool)) {
+      if (!capsule.tools.includes(tool)) {
         throw new Issue(where, `capsule "${ref.id}" does not offer tool "${tool}"`);
       }
     }
