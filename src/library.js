@@ -132,6 +132,7 @@ function validateCapsule(raw, file) {
     auth: raw.auth ?? { type: 'none' },
     scopes: raw.scopes ?? [],
     tools: raw.tools ?? [],
+    toolsEnumerated: raw.tools !== undefined,
     env: raw.env ?? {},
     homepage: raw.homepage,
   };
@@ -163,7 +164,7 @@ function validateProfile(raw, file, capsules) {
     const tools = ref.tools ?? capsule.tools;
     if (!Array.isArray(granted) || !Array.isArray(tools) || [...granted, ...tools].some(v => typeof v !== 'string')) throw new Issue(where, 'profile scopes and tools must be arrays of strings');
     for (const tool of tools) {
-      if (!capsule.tools.includes(tool)) {
+      if (capsule.toolsEnumerated && !capsule.tools.includes(tool)) {
         throw new Issue(where, `capsule "${ref.id}" does not offer tool "${tool}"`);
       }
     }
