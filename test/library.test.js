@@ -144,3 +144,21 @@ test('the env template lists every variable and no values', () => {
   const text = envTemplate(profiles.get('p'));
   assert.match(text, /^REMOTE_TOKEN=$/m);
 });
+
+ test('empty tool declarations cannot be widened', () => {
+ const {errors}=library({capsules:{local:{...local,tools:[]}},profiles:{p:{name:'p',capsules:[{id:'local',tools:['read_file']}]}}});
+ assert.match(errors[0], /does not offer tool/);
+ });
+ test('reject unsafe URL components and non-http loopback protocols', () => {
+ for(const url of ['ftp://localhost/x','https://user:pass@example.com/x','https://example.com/x?key=example']) {
+ const {errors}=library({capsules:{remote:{...remote,transport:{type:'http',url}}}});
+ assert.equal(errors.length,1);
+ }
+ });
+ test('reject inherited adapter names', () => {
+ assert.throws(()=>build({},'constructor'),/unknown target/);
+ });
+ test('reject malformed tool arrays', () => {
+ const {errors}=library({capsules:{local:{...local,tools:'read_file'}}});
+ assert.match(errors[0],/array of strings/);
+ });
