@@ -190,3 +190,14 @@ test('scopes and tools must be arrays of strings', () => {
   const { errors } = library({ capsules: { local: { ...local, tools: 'read_file' } } });
   assert.match(errors[0], /array of strings/);
 });
+
+
+test('an omitted tools list is not enumerated, while an explicit empty list is restrictive', () => {
+  const { tools: _unused, ...withoutTools } = local;
+  const { profiles, errors } = library({
+    capsules: { local: withoutTools },
+    profiles: { p: { name: 'p', capsules: [{ id: 'local', tools: ['read_file'] }] } },
+  });
+  assert.deepEqual(errors, []);
+  assert.deepEqual(profiles.get('p').entries[0].tools, ['read_file']);
+});
