@@ -42,6 +42,15 @@ This is a **configuration generator**. It reads a library you control and writes
   insists they carry an `${ENV_VAR}` reference. It is not a general secret scanner: a
   token pasted into a `description`, a URL or any other free-text field will pass. Run a
   real scanner such as `gitleaks` or GitHub secret scanning over your library as well.
+- An **empty `tools` list declares no tools**: a loadout asking for one is refused.
+  If `tools` is omitted entirely, the tools are not enumerated, so this check
+  cannot verify whether a named tool is actually offered by the server.
+  It is a statement about the capsule, not a run-time deny policy. Until 0.1.0 an
+  empty list meant "unrestricted"; see [CHANGELOG.md](CHANGELOG.md).
+
+A worked example that starts from an empty directory is in
+[docs/adoption.md](docs/adoption.md), and [AGENTS.md](AGENTS.md) is the short brief
+for an agent asked to set this library up.
 
 ## The idea
 
@@ -110,7 +119,12 @@ Two rules, both applied when the library loads and covered by tests:
    client reads the value from the environment at run time.
    `mcp-loadout-kit env <profile>` prints a matching `.env.example`.
 
-A remote transport must be `https`, unless it is loopback.
+A remote transport must be `https`, unless it is loopback. A transport URL carrying a
+credential is refused: `user:password`, or a query parameter named like a secret such
+as `?api_key=…`. A fragment is refused too, since no server reads one.
+
+Capsules are executable configuration, not data: a `stdio` command in a capsule is run
+by whichever client loads the generated file. Only add capsules you trust.
 
 ## Commands
 

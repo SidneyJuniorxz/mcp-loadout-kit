@@ -89,7 +89,7 @@ export const TARGETS = { claude, chatgpt, generic };
 
 export function build(profile, target) {
   const fn = TARGETS[target];
-  if (!fn) throw new Error(`unknown target "${target}" — try ${Object.keys(TARGETS).join(', ')}`);
+  if (!Object.hasOwn(TARGETS, target) || typeof fn !== 'function') throw new Error(`unknown target "${target}" — try ${Object.keys(TARGETS).join(', ')}`);
   return fn(profile);
 }
 

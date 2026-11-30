@@ -1,6 +1,6 @@
 {
   "name": "mcp-loadout-kit",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Describe your MCP servers once as capsules, then generate the client config for Claude, ChatGPT or any other MCP client — with per-agent scopes and no secrets in the output.",
   "type": "module",
   "bin": {
@@ -13,6 +13,11 @@
     "capsules",
     "profiles",
     "README.md",
+    "AGENTS.md",
+    "CHANGELOG.md",
+    "CONTRIBUTING.md",
+    "SECURITY.md",
+    "docs",
     "LICENSE"
   ],
   "engines": {

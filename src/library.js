@@ -8,6 +8,9 @@ const ENV_NAME = /^[A-Z][A-Z0-9_]*$/;
 // Field names that must never hold a literal value in a committed capsule.
 // A capsule points at an environment variable; it never carries the value.
 const SECRET_KEYS = /^(token|secret|password|passwd|api_?key|authorization|bearer|credential|private_?key)$/i;
+// Query parameter names are matched loosely, because a credential travels as
+// access_token or apikey as often as it does as token.
+const SECRET_QUERY = /(^|[_\-.])(api[_-]?key|key|token|secret|password|passwd|auth|authorization|credential|signature|sig)([_\-.]|$)/i;
 
 class Issue extends Error {
   constructor(where, message) {
@@ -71,12 +74,15 @@ function validateCapsule(raw, file) {
 
   assertNoLiteralSecrets(raw, where);
 
+  for (const key of ['scopes', 'tools']) {
+    if (raw[key] !== undefined && (!Array.isArray(raw[key]) || raw[key].some(v => typeof v !== 'string'))) throw new Issue(where, `${key} must be an array of strings`);
+  }
   const t = raw.transport;
   if (!t || typeof t !== 'object') throw new Issue(where, '"transport" is required');
 
   if (t.type === 'stdio') {
     if (!t.command) throw new Issue(where, 'a stdio transport needs "command"');
-    if (t.args && !Array.isArray(t.args)) throw new Issue(where, '"transport.args" must be an array');
+    if (t.args !== undefined && (!Array.isArray(t.args) || t.args.some(v => typeof v !== 'string'))) throw new Issue(where, '"transport.args" must be an array');
   } else if (t.type === 'http') {
     let url;
     try {
@@ -84,8 +90,13 @@ function validateCapsule(raw, file) {
     } catch {
       throw new Issue(where, `"transport.url" is not a URL: ${t.url}`);
     }
-    const local = url.hostname === 'localhost' || url.hostname === '127.0.0.1' || url.hostname === '::1';
-    if (url.protocol !== 'https:' && !local) {
+    const local = url.hostname === 'localhost' || url.hostname === '127.0.0.1' || url.hostname === '[::1]';
+    if (url.username || url.password) throw new Issue(where, 'transport URL must not carry credentials');
+    for (const name of url.searchParams.keys()) {
+      if (SECRET_QUERY.test(name)) throw new Issue(where, `transport URL carries a secret in the query: "${name}"`);
+    }
+    if (url.hash) throw new Issue(where, 'transport URL must not carry a fragment');
+    if (url.protocol !== 'https:' && !(local && url.protocol === 'http:')) {
       throw new Issue(where, 'a remote transport must use https');
     }
   } else {
@@ -121,6 +132,7 @@ function validateCapsule(raw, file) {
     auth: raw.auth ?? { type: 'none' },
     scopes: raw.scopes ?? [],
     tools: raw.tools ?? [],
+    toolsEnumerated: raw.tools !== undefined,
     env: raw.env ?? {},
     homepage: raw.homepage,
   };
@@ -150,8 +162,9 @@ function validateProfile(raw, file, capsules) {
     }
 
     const tools = ref.tools ?? capsule.tools;
+    if (!Array.isArray(granted) || !Array.isArray(tools) || [...granted, ...tools].some(v => typeof v !== 'string')) throw new Issue(where, 'profile scopes and tools must be arrays of strings');
     for (const tool of tools) {
-      if (capsule.tools.length && !capsule.tools.includes(tool)) {
+      if (capsule.toolsEnumerated && !capsule.tools.includes(tool)) {
         throw new Issue(where, `capsule "${ref.id}" does not offer tool "${tool}"`);
       }
     }
