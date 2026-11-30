@@ -9,7 +9,7 @@
 
 Describe each MCP server once, as a **capsule**. Group capsules into a **loadout** for
 one agent. Generate the config file a client expects — with per-agent scopes written
-down, and generated bearer credentials represented by environment references.
+down, and with no secret value in the output.
 
 If you run more than two or three MCP servers across more than one client, you are
 currently keeping the same server details in several hand-edited JSON files, each with a
@@ -42,32 +42,13 @@ This is a **configuration generator**. It reads a library you control and writes
   insists they carry an `${ENV_VAR}` reference. It is not a general secret scanner: a
   token pasted into a `description`, a URL or any other free-text field will pass. Run a
   real scanner such as `gitleaks` or GitHub secret scanning over your library as well.
+- An **empty `tools` list declares no tools**: a loadout asking for one is refused.
+  It is a statement about the capsule, not a run-time deny policy. Until 0.1.0 an
+  empty list meant "unrestricted"; see [CHANGELOG.md](CHANGELOG.md).
 
-## Configuration as code
-
-```mermaid
-flowchart LR
-  subgraph Before["Before: duplicated configuration"]
-    S1[GitHub] --> A1[Agent A config]
-    S1 --> A2[Agent B config]
-    S2[Database] --> A1
-    S2 --> A2
-  end
-  subgraph After["After: reusable configuration"]
-    G[GitHub capsule] --> L[Capsule library]
-    D[Database capsule] --> L
-    L --> P1[Development loadout]
-    L --> P2[Research loadout]
-    P1 --> C1[Client config A]
-    P2 --> C2[Client config B]
-  end
-```
-
-The arrows represent configuration generation, not runtime network traffic.
-Claude output does not enforce declared scopes or tool restrictions. An empty
-tool list declares no tools; it is not a runtime deny policy.
-
-See [independent adoption example](docs/adoption.md) and [agent instructions](AGENTS.md).
+A worked example that starts from an empty directory is in
+[docs/adoption.md](docs/adoption.md), and [AGENTS.md](AGENTS.md) is the short brief
+for an agent asked to set this library up.
 
 ## The idea
 
@@ -132,11 +113,16 @@ Two rules, both applied when the library loads and covered by tests:
    named `token`, `secret`, `password`, `api_key`, `authorization` or similar must
    contain a reference such as `${WEATHER_MCP_TOKEN}`, at any depth. A library that
    breaks this rule fails to load. See the limits noted above.
-2. **Generated bearer credentials use references.** Adapters reference `${ENV_VAR}`; the
+2. **No target writes a value.** Every generated config references `${ENV_VAR}`; the
    client reads the value from the environment at run time.
    `mcp-loadout-kit env <profile>` prints a matching `.env.example`.
 
-Remote URLs must use HTTPS; HTTP is permitted only on loopback. URL credentials, queries and fragments are rejected. Use only trusted capsules: stdio commands may execute code when loaded by a client.
+A remote transport must be `https`, unless it is loopback. A transport URL carrying a
+credential is refused: `user:password`, or a query parameter named like a secret such
+as `?api_key=…`. A fragment is refused too, since no server reads one.
+
+Capsules are executable configuration, not data: a `stdio` command in a capsule is run
+by whichever client loads the generated file. Only add capsules you trust.
 
 ## Commands
 

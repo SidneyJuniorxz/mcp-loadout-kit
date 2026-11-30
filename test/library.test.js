@@ -145,20 +145,48 @@ test('the env template lists every variable and no values', () => {
   assert.match(text, /^REMOTE_TOKEN=$/m);
 });
 
- test('empty tool declarations cannot be widened', () => {
- const {errors}=library({capsules:{local:{...local,tools:[]}},profiles:{p:{name:'p',capsules:[{id:'local',tools:['read_file']}]}}});
- assert.match(errors[0], /does not offer tool/);
- });
- test('reject unsafe URL components and non-http loopback protocols', () => {
- for(const url of ['ftp://localhost/x','https://user:pass@example.com/x','https://example.com/x?key=example']) {
- const {errors}=library({capsules:{remote:{...remote,transport:{type:'http',url}}}});
- assert.equal(errors.length,1);
- }
- });
- test('reject inherited adapter names', () => {
- assert.throws(()=>build({},'constructor'),/unknown target/);
- });
- test('reject malformed tool arrays', () => {
- const {errors}=library({capsules:{local:{...local,tools:'read_file'}}});
- assert.match(errors[0],/array of strings/);
- });
+test('an empty tool list offers no tool, and a loadout asking for one is refused', () => {
+  const { errors } = library({
+    capsules: { local: { ...local, tools: [] } },
+    profiles: { p: { name: 'p', capsules: [{ id: 'local', tools: ['read_file'] }] } },
+  });
+  assert.match(errors[0], /does not offer tool/);
+});
+
+test('a transport URL may not carry a credential, a fragment or a wrong protocol', () => {
+  const refused = [
+    'ftp://localhost/x',
+    'https://user:pass@mcp.example.com/x',
+    'https://mcp.example.com/x?api_key=abc',
+    'https://mcp.example.com/x?access_token=abc',
+    'https://mcp.example.com/x#section',
+  ];
+  for (const url of refused) {
+    const { errors } = library({ capsules: { remote: { ...remote, transport: { type: 'http', url } } } });
+    assert.equal(errors.length, 1, `expected ${url} to be refused`);
+  }
+});
+
+test('an ordinary query string is left alone', () => {
+  const { capsules, errors } = library({
+    capsules: { remote: { ...remote, transport: { type: 'http', url: 'https://mcp.example.com/x?tenant=acme&region=sa-east-1' } } },
+  });
+  assert.deepEqual(errors, []);
+  assert.equal(capsules.get('remote').transport.url, 'https://mcp.example.com/x?tenant=acme&region=sa-east-1');
+});
+
+test('loopback may be plain http, over IPv4, IPv6 or the name', () => {
+  for (const url of ['http://localhost:3000/x', 'http://127.0.0.1:3000/x', 'http://[::1]:3000/x']) {
+    const { errors } = library({ capsules: { remote: { ...remote, transport: { type: 'http', url } } } });
+    assert.deepEqual(errors, [], `expected ${url} to be accepted`);
+  }
+});
+
+test('a target name inherited from Object is not a target', () => {
+  assert.throws(() => build({}, 'constructor'), /unknown target/);
+});
+
+test('scopes and tools must be arrays of strings', () => {
+  const { errors } = library({ capsules: { local: { ...local, tools: 'read_file' } } });
+  assert.match(errors[0], /array of strings/);
+});

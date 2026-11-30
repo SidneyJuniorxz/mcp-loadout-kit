@@ -8,6 +8,9 @@ const ENV_NAME = /^[A-Z][A-Z0-9_]*$/;
 // Field names that must never hold a literal value in a committed capsule.
 // A capsule points at an environment variable; it never carries the value.
 const SECRET_KEYS = /^(token|secret|password|passwd|api_?key|authorization|bearer|credential|private_?key)$/i;
+// Query parameter names are matched loosely, because a credential travels as
+// access_token or apikey as often as it does as token.
+const SECRET_QUERY = /(^|[_\-.])(api[_-]?key|key|token|secret|password|passwd|auth|authorization|credential|signature|sig)([_\-.]|$)/i;
 
 class Issue extends Error {
   constructor(where, message) {
@@ -88,7 +91,11 @@ function validateCapsule(raw, file) {
       throw new Issue(where, `"transport.url" is not a URL: ${t.url}`);
     }
     const local = url.hostname === 'localhost' || url.hostname === '127.0.0.1' || url.hostname === '[::1]';
-    if (url.username || url.password || url.search || url.hash) throw new Issue(where, 'transport URL must not contain credentials, query or fragment');
+    if (url.username || url.password) throw new Issue(where, 'transport URL must not carry credentials');
+    for (const name of url.searchParams.keys()) {
+      if (SECRET_QUERY.test(name)) throw new Issue(where, `transport URL carries a secret in the query: "${name}"`);
+    }
+    if (url.hash) throw new Issue(where, 'transport URL must not carry a fragment');
     if (url.protocol !== 'https:' && !(local && url.protocol === 'http:')) {
       throw new Issue(where, 'a remote transport must use https');
     }

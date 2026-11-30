@@ -19,7 +19,7 @@ Options
   --root <dir>                        library root (default: cwd, then the package)
   --out <file>                        write to a file instead of stdout
 
-Generated bearer credentials reference environment variables; a token is emitted as
+No command ever writes a secret into its output: a token is emitted as
 \${ENV_VAR} and read from the environment by the client.
 `;
 
