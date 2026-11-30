@@ -1,10 +1,9 @@
 # Changelog
 
-This project follows [semantic versioning](https://semver.org). While the version is
-below 1.0.0 a patch release may still change behaviour; every such change is listed
-here, in full, before the fixes.
+This project follows [semantic versioning](https://semver.org). While the version is below 1.0.0, incompatible behaviour changes are released as
+minor versions and documented before the fixes.
 
-## 0.1.1 — 2026-11-30
+## 0.2.0 — 2026-11-30
 
 ### Changed, and this one can break an existing library
 
