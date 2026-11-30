@@ -1,22 +1,42 @@
 # MCP Loadout Kit
 
+[![ci](https://github.com/SidneyJuniorxz/mcp-loadout-kit/actions/workflows/ci.yml/badge.svg)](https://github.com/SidneyJuniorxz/mcp-loadout-kit/actions/workflows/ci.yml)
+
 Describe each MCP server once, as a **capsule**. Group capsules into a **loadout** for
-one agent. Generate the config file whatever client expects — Claude, ChatGPT, or your
-own runner — with per-agent scopes, and with no secret anywhere in the output.
+one agent. Generate the config file a client expects — with per-agent scopes written
+down, and with no secret value in the output.
 
 If you run more than two or three MCP servers across more than one client, you are
 currently keeping the same server details in several hand-edited JSON files, each with a
 token pasted into it. This replaces that with one library and one command.
 
 ```bash
-npx mcp-loadout list
-npx mcp-loadout build research --target claude > ~/.claude/mcp.json
-npx mcp-loadout env research > .env.example
+npx mcp-loadout-kit list
+npx mcp-loadout-kit build research --target claude
+npx mcp-loadout-kit env research > .env.example
 ```
+
+After a global or local install the shorter `mcp-loadout` command is also available.
+Use the full `mcp-loadout-kit` name with `npx`, so that npx resolves this package.
+
+## What this does, and what it does not
+
+This is a **configuration generator**. It reads a library you control and writes JSON.
+
+- It does **not** run an MCP server, proxy any traffic, or hold any credential.
+- The `scopes` and `tools` in a capsule are a **declaration of intent**: a record of what
+  you mean a given agent to have. They are checked when the config is generated.
+  **Nothing here enforces them at run time.** Whether a token is actually limited to
+  `issues:read` is decided by the server that issued it and the client that presents it.
+  Treat this as documentation and lint, never as an access-control layer.
+- The secret check looks for **field names** that conventionally hold credentials and
+  insists they carry an `${ENV_VAR}` reference. It is not a general secret scanner: a
+  token pasted into a `description`, a URL or any other free-text field will pass. Run a
+  real scanner such as `gitleaks` or GitHub secret scanning over your library as well.
 
 ## The idea
 
-A **capsule** is one MCP server described once: how to reach it, what it can do, which
+A capsule is one MCP server described once: how to reach it, what it can do, which
 scopes it offers, and the name of the environment variable holding its token — never the
 token.
 
@@ -33,7 +53,7 @@ token.
 }
 ```
 
-A **loadout** is the set one agent gets, and it may only ever *narrow* what a capsule
+A loadout is the set one agent gets, and it may only ever *narrow* what a capsule
 offers:
 
 ```json
@@ -47,42 +67,45 @@ offers:
 }
 ```
 
-That tracker capsule can open and comment on issues. This loadout cannot — and if you
-ask for a scope the capsule does not offer, `validate` refuses the library instead of
-generating a config that quietly grants it.
+That tracker capsule declares it can open and comment on issues. This loadout declares
+it will not — and asking for a scope the capsule does not list makes `validate` refuse
+the library, instead of generating a config that quietly claims it.
 
 ## Targets
 
-| Target | Produces | Notes |
+| Target | Produces | Status |
 | --- | --- | --- |
-| `claude` | `{ "mcpServers": … }` | stdio and http; token as `${ENV}` in a header |
-| `chatgpt` | `{ "mcp_servers": [ … ] }` | remote only — stdio capsules are reported and skipped |
-| `generic` | the resolved loadout | for your own runner or for diffing two loadouts |
+| `claude` | `{ "mcpServers": … }` | Matches the documented shape used by Claude Code and Claude Desktop: `command`/`args`/`env` for stdio, `type`/`url`/`headers` for remote. |
+| `chatgpt` | `{ "mcp_servers": [ … ] }` | **Experimental.** A JSON description of the remote servers in a loadout, for your own scripting. ChatGPT connectors are configured in its UI, and it does not read this file. Verify before relying on it. |
+| `generic` | the resolved loadout | This project's own normalised output, for a custom runner or for diffing two loadouts. |
 
-A capsule a client cannot run is never dropped in silence. It is skipped with a line on
-stderr saying why, so the generated file never looks complete when it is not.
+A capsule a target cannot express is never dropped in silence: it is skipped with a line
+on stderr saying why, so the generated file never looks complete when it is not. The
+`chatgpt` target skips stdio capsules for that reason.
+
+New adapters are welcome — see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Secrets
 
-Two rules, both enforced by `validate` and covered by tests:
+Two rules, both applied when the library loads and covered by tests:
 
-1. **A capsule may not hold a literal secret**, at any depth. A field named `token`,
-   `secret`, `password`, `api_key`, `authorization` or similar must contain an
-   environment reference such as `${WEATHER_MCP_TOKEN}`. A library that breaks this rule
-   fails to load.
+1. **A capsule may not hold a literal secret** in a conventionally named field. A field
+   named `token`, `secret`, `password`, `api_key`, `authorization` or similar must
+   contain a reference such as `${WEATHER_MCP_TOKEN}`, at any depth. A library that
+   breaks this rule fails to load. See the limits noted above.
 2. **No target writes a value.** Every generated config references `${ENV_VAR}`; the
-   client reads the value from the environment at run time. `mcp-loadout env <profile>`
-   prints a matching `.env.example`.
+   client reads the value from the environment at run time.
+   `mcp-loadout-kit env <profile>` prints a matching `.env.example`.
 
-A remote transport must be `https`, unless it is `localhost`.
+A remote transport must be `https`, unless it is loopback.
 
 ## Commands
 
 ```
-mcp-loadout list [--category <name>]      list the capsules in the library
-mcp-loadout validate                      check every capsule and profile
-mcp-loadout build <profile> [--target …]  print the client config
-mcp-loadout env <profile>                 print a .env.example for the profile
+mcp-loadout-kit list [--category <name>]      list the capsules in the library
+mcp-loadout-kit validate                      check every capsule and profile
+mcp-loadout-kit build <profile> [--target …]  print the client config
+mcp-loadout-kit env <profile>                 print a .env.example for the profile
 
   --root <dir>   library root (default: the current directory, then this package)
   --out <file>   write to a file instead of stdout
@@ -90,22 +113,25 @@ mcp-loadout env <profile>                 print a .env.example for the profile
 
 ## Your own library
 
-The capsules shipped here are examples and point at nothing real. Start your own:
+The capsules shipped here are examples. They point at `mcp.example.com`, a domain
+reserved for documentation that resolves to nothing. Start your own library beside them:
 
 ```bash
 mkdir -p capsules profiles
-cp node_modules/mcp-loadout-kit/capsules/example-weather.json capsules/my-server.json
-# edit it, rename the id to match the file name, then:
-npx mcp-loadout validate
+# write capsules/my-server.json, with "id" matching the file name
+npx mcp-loadout-kit validate
 ```
 
-`validate` in CI is the point: it catches a widened scope or a pasted token before the
-config reaches an agent.
+Running `validate` in CI is the point: it catches a widened scope or a pasted token
+before the config reaches an agent.
 
-## What this is not
+## Requirements
 
-It does not run an MCP server, proxy traffic, or hold credentials. It generates config
-files. Authentication is between your client and your servers, exactly as before.
+Node.js 18 or newer. No runtime dependencies. Tested on 18, 20 and 22.
+
+## Security
+
+Please report vulnerabilities privately — see [SECURITY.md](SECURITY.md).
 
 ## License
 
