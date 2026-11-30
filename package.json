@@ -3,14 +3,40 @@
   "version": "0.1.0",
   "description": "Describe your MCP servers once as capsules, then generate the client config for Claude, ChatGPT or any other MCP client — with per-agent scopes and no secrets in the output.",
   "type": "module",
-  "bin": { "mcp-loadout": "src/cli.js" },
+  "bin": {
+    "mcp-loadout": "src/cli.js"
+  },
   "exports": "./src/library.js",
-  "files": ["src", "capsules", "profiles", "README.md", "LICENSE"],
-  "engines": { "node": ">=18" },
+  "files": [
+    "src",
+    "capsules",
+    "profiles",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
   "scripts": {
     "test": "node --test test/*.test.js",
     "validate": "node src/cli.js validate"
   },
-  "keywords": ["mcp", "model-context-protocol", "claude", "chatgpt", "agent", "config"],
-  "license": "MIT"
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "claude",
+    "chatgpt",
+    "agent",
+    "config"
+  ],
+  "license": "MIT",
+  "author": "Sidney Junior (https://github.com/SidneyJuniorxz)",
+  "homepage": "https://github.com/SidneyJuniorxz/mcp-loadout-kit#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/SidneyJuniorxz/mcp-loadout-kit.git"
+  },
+  "bugs": {
+    "url": "https://github.com/SidneyJuniorxz/mcp-loadout-kit/issues"
+  }
 }
