@@ -43,6 +43,8 @@ This is a **configuration generator**. It reads a library you control and writes
   token pasted into a `description`, a URL or any other free-text field will pass. Run a
   real scanner such as `gitleaks` or GitHub secret scanning over your library as well.
 - An **empty `tools` list declares no tools**: a loadout asking for one is refused.
+  If `tools` is omitted entirely, the tools are not enumerated, so this check
+  cannot verify whether a named tool is actually offered by the server.
   It is a statement about the capsule, not a run-time deny policy. Until 0.1.0 an
   empty list meant "unrestricted"; see [CHANGELOG.md](CHANGELOG.md).
 
