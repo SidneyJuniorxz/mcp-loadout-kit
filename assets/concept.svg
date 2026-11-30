@@ -1,0 +1,102 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 420" width="840" height="420" role="img" aria-labelledby="t d">
+  <title id="t">How MCP Loadout Kit works</title>
+  <desc id="d">Three steps. First, a library you control: four capsule files, each describing one MCP server with its transport and the scopes it offers, plus two profile files that group capsules for one agent. Second, one build command, which checks two rules before writing anything: a profile may only narrow the scopes a capsule offers, and no field that conventionally holds a credential may contain a literal value. Third, the generated output: a Claude config whose token is an environment reference, a ChatGPT config containing only remote capsules, a neutral generic config, and an env file listing variable names with no values.</desc>
+  <style>
+    .h{font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;font-size:11px;font-weight:700;letter-spacing:.1em;fill:#8B949E}
+    .t{font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;font-size:12.5px;font-weight:600;fill:#E6EDF3}
+    .m{font-family:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;font-size:12px;fill:#E6EDF3}
+    .c{font-family:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;font-size:10.5px;fill:#C9D1D9}
+    .s{font-family:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;font-size:10.5px;fill:#8B949E}
+    .xs{font-family:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;font-size:10px;fill:#C9D1D9}
+    .ok{fill:#3FB950}.no{fill:#F85149}.b{fill:#79C0FF}.p{fill:#A5D6FF}.mu{fill:#8B949E}
+  </style>
+  <defs>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#58A6FF"/>
+    </marker>
+  </defs>
+
+  <rect width="840" height="420" rx="10" fill="#0D1117"/>
+  <rect x="0.5" y="0.5" width="839" height="419" rx="9.5" fill="none" stroke="#30363D"/>
+
+  <text class="h" x="14" y="28">1 — DESCRIBE ONCE</text>
+  <text class="h" x="262" y="28">2 — GENERATE</text>
+  <text class="h" x="590" y="28">3 — USE IN EVERY CLIENT</text>
+
+  <!-- column A: the library -->
+  <rect x="14" y="40" width="220" height="356" rx="8" fill="#161B22" stroke="#30363D"/>
+  <text class="s b" x="26" y="62">capsules/</text>
+
+  <rect x="26" y="72" width="196" height="46" rx="6" fill="#0D1117" stroke="#30363D"/>
+  <text class="m" x="38" y="91">example-weather</text>
+  <text class="s" x="38" y="107">http · weather:read</text>
+
+  <rect x="26" y="124" width="196" height="46" rx="6" fill="#0D1117" stroke="#30363D"/>
+  <text class="m" x="38" y="143">example-notes</text>
+  <text class="s" x="38" y="159">stdio · notes:read +1</text>
+
+  <rect x="26" y="176" width="196" height="46" rx="6" fill="#0D1117" stroke="#30363D"/>
+  <text class="m" x="38" y="195">example-tracker</text>
+  <text class="s" x="38" y="211">http · issues:read +2</text>
+
+  <rect x="26" y="228" width="196" height="46" rx="6" fill="#0D1117" stroke="#30363D"/>
+  <text class="m" x="38" y="247">example-sandbox</text>
+  <text class="s" x="38" y="263">stdio · sandbox:run</text>
+
+  <text class="s b" x="26" y="298">profiles/</text>
+  <rect x="26" y="308" width="196" height="34" rx="6" fill="#0D1117" stroke="#30363D"/>
+  <text class="m" x="38" y="329">research</text>
+  <text class="s" x="134" y="329">3 capsules</text>
+
+  <rect x="26" y="348" width="196" height="34" rx="6" fill="#0D1117" stroke="#30363D"/>
+  <text class="m" x="38" y="369">remote-only</text>
+  <text class="s" x="134" y="369">3 capsules</text>
+
+  <line x1="236" y1="218" x2="258" y2="218" stroke="#58A6FF" stroke-width="1.6" marker-end="url(#ar)"/>
+
+  <!-- column B: the command and the two rules -->
+  <rect x="262" y="40" width="300" height="356" rx="8" fill="#161B22" stroke="#30363D"/>
+  <rect x="274" y="56" width="276" height="58" rx="6" fill="#0D1117" stroke="#30363D"/>
+  <text class="m" x="286" y="80" xml:space="preserve"><tspan fill="#58A6FF">$ </tspan><tspan>mcp-loadout-kit build research</tspan></text>
+  <text class="m" x="286" y="100" xml:space="preserve"><tspan fill="#58A6FF">  </tspan><tspan>--target claude</tspan></text>
+
+  <text class="h" x="274" y="138">TWO RULES, CHECKED BEFORE WRITING</text>
+
+  <rect x="274" y="150" width="276" height="112" rx="6" fill="#0D1117" stroke="#30363D"/>
+  <text class="t" x="288" y="174">Scopes can only narrow</text>
+  <text class="s" x="288" y="200" xml:space="preserve">capsule:  issues:read  issues:write</text>
+  <text class="c" x="288" y="220" xml:space="preserve">profile:  issues:read<tspan class="ok">   · kept</tspan></text>
+  <text class="c" x="288" y="240" xml:space="preserve">profile:  admin:write<tspan class="no">   · refused</tspan></text>
+
+  <rect x="274" y="276" width="276" height="112" rx="6" fill="#0D1117" stroke="#30363D"/>
+  <text class="t" x="288" y="300">No secret value in the output</text>
+  <text class="c" x="288" y="326" xml:space="preserve">"token": "sk-live-7f3a…"<tspan class="no">  · refused</tspan></text>
+  <text class="c" x="288" y="346" xml:space="preserve">"tokenEnv": "TRACKER_TOKEN"<tspan class="ok">  · ok</tspan></text>
+  <text class="s" x="288" y="370">the value never leaves your shell</text>
+
+  <line x1="564" y1="218" x2="586" y2="218" stroke="#58A6FF" stroke-width="1.6" marker-end="url(#ar)"/>
+
+  <!-- column C: the output -->
+  <rect x="590" y="40" width="236" height="356" rx="8" fill="#161B22" stroke="#30363D"/>
+
+  <rect x="602" y="56" width="212" height="92" rx="6" fill="#0D1117" stroke="#30363D"/>
+  <text class="s b" x="614" y="76">--target claude</text>
+  <text class="xs" x="614" y="98" xml:space="preserve">"mcpServers": { …</text>
+  <text class="xs" x="614" y="116" xml:space="preserve">  "Authorization":</text>
+  <text class="xs" x="614" y="134" xml:space="preserve">  "Bearer <tspan class="ok">${WEATHER_MCP_TOKEN}</tspan>"</text>
+
+  <rect x="602" y="158" width="212" height="64" rx="6" fill="#0D1117" stroke="#30363D"/>
+  <text class="s b" x="614" y="178">--target chatgpt</text>
+  <text class="xs" x="614" y="198">remote capsules only</text>
+  <text class="xs mu" x="614" y="214">stdio skipped, and said so</text>
+
+  <rect x="602" y="232" width="212" height="64" rx="6" fill="#0D1117" stroke="#30363D"/>
+  <text class="s b" x="614" y="252">--target generic</text>
+  <text class="xs" x="614" y="272">one neutral shape</text>
+  <text class="xs mu" x="614" y="288">for your own tooling</text>
+
+  <rect x="602" y="306" width="212" height="76" rx="6" fill="#0D1117" stroke="#30363D"/>
+  <text class="s b" x="614" y="326">env &gt; .env.example</text>
+  <text class="xs" x="614" y="348" xml:space="preserve">WEATHER_MCP_TOKEN=</text>
+  <text class="xs" x="614" y="366" xml:space="preserve">TRACKER_MCP_TOKEN=</text>
+</svg>
