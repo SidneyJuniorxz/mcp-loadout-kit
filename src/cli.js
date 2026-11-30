@@ -19,7 +19,7 @@ Options
   --root <dir>                        library root (default: cwd, then the package)
   --out <file>                        write to a file instead of stdout
 
-No command ever writes a secret into its output: a token is emitted as
+Generated bearer credentials reference environment variables; a token is emitted as
 \${ENV_VAR} and read from the environment by the client.
 `;
 
@@ -107,7 +107,7 @@ if (command === 'list') {
 if (command === 'build') {
   const profile = requireProfile(lib, argument);
   const target = flags.target ?? 'claude';
-  if (!TARGETS[target]) die(`unknown target "${target}" — try ${Object.keys(TARGETS).join(', ')}`);
+  if (!Object.hasOwn(TARGETS, target)) die(`unknown target "${target}" — try ${Object.keys(TARGETS).join(', ')}`);
   const { config, warnings } = build(profile, target);
   for (const warning of warnings) console.error(`  ! ${warning}`);
   emit(JSON.stringify(config, null, 2), flags);
