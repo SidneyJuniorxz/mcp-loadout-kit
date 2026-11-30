@@ -1,6 +1,11 @@
 # MCP Loadout Kit
 
 [![ci](https://github.com/SidneyJuniorxz/mcp-loadout-kit/actions/workflows/ci.yml/badge.svg)](https://github.com/SidneyJuniorxz/mcp-loadout-kit/actions/workflows/ci.yml)
+[![npm](https://img.shields.io/npm/v/mcp-loadout-kit?color=cb3837&logo=npm)](https://www.npmjs.com/package/mcp-loadout-kit)
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/SidneyJuniorxz/mcp-loadout-kit/main/assets/demo.svg" alt="Listing capsules, building a Claude config whose token stays an environment reference, and validate refusing both a widened scope and a pasted secret." width="840">
+</p>
 
 Describe each MCP server once, as a **capsule**. Group capsules into a **loadout** for
 one agent. Generate the config file a client expects — with per-agent scopes written

@@ -47,3 +47,16 @@ subject says what changed; the body says why.
 ## Security
 
 Do not open a public issue for a vulnerability — see [SECURITY.md](SECURITY.md).
+
+## The README demo
+
+`assets/demo.svg` is generated, not hand-drawn. Every line in it is literal CLI output.
+If you change behaviour that appears there, run the commands, paste the new output into
+`tools/make-demo.mjs`, and regenerate:
+
+```bash
+node tools/make-demo.mjs
+```
+
+It animates only when the viewer has not asked for reduced motion; otherwise it shows a
+single still frame.
