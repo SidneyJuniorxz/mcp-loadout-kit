@@ -1,0 +1,3 @@
+# Agent adoption guide
+
+Read README.md and docs/adoption.md first. Use Node.js 22 or newer supported LTS. Run npm test from a checkout. Inventory existing MCP configurations only with user authorization; never copy credential values into capsules. Use explicit --root and write generated output to a new file, never overwrite live configuration without approval. Validate before build. Treat capsules as untrusted executable configuration, inspect stdio commands and URLs, and never execute example servers. Scopes and tools are declarations, not runtime authorization. ChatGPT output is experimental, not an import format. Confirm client compatibility and server-side permissions independently.
