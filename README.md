@@ -15,6 +15,10 @@ If you run more than two or three MCP servers across more than one client, you a
 currently keeping the same server details in several hand-edited JSON files, each with a
 token pasted into it. This replaces that with one library and one command.
 
+<p align="center">
+  <img src="https://raw.githubusercontent.com/SidneyJuniorxz/mcp-loadout-kit/main/assets/problem.svg" alt="Before: the same MCP server written by hand into three client configuration files, each with a live token pasted in. After: the server described once in a capsule that names an environment variable instead of holding the token, and one command writing a config per client, the token left as a reference in all of them." width="840">
+</p>
+
 ```bash
 npx mcp-loadout-kit list
 npx mcp-loadout-kit build research --target claude
@@ -40,6 +44,10 @@ This is a **configuration generator**. It reads a library you control and writes
   real scanner such as `gitleaks` or GitHub secret scanning over your library as well.
 
 ## The idea
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/SidneyJuniorxz/mcp-loadout-kit/main/assets/concept.svg" alt="Three steps. One: a library of capsule files describing each server and profile files grouping them per agent. Two: one build command, which checks that a profile only narrows the scopes a capsule offers and that no credential field holds a literal value. Three: the generated output for Claude, ChatGPT and a generic shape, plus an env file of variable names with no values." width="840">
+</p>
 
 A capsule is one MCP server described once: how to reach it, what it can do, which
 scopes it offers, and the name of the environment variable holding its token — never the
@@ -137,6 +145,19 @@ Node.js 18 or newer. No runtime dependencies. Tested on 18, 20 and 22.
 ## Security
 
 Please report vulnerabilities privately — see [SECURITY.md](SECURITY.md).
+
+## Who maintains this
+
+Sidney Junior — SVS Soluções, Brazil.
+
+- [AdaZap Cloud](https://adazapcloud.svssolucoes.com.br) — a WhatsApp assistant that
+  organises conversations, transcribes audio and drafts replies;
+  [the portal](https://adazapcloud.svssolucoes.com.br/portal) is where an account is
+  created and WhatsApp is connected to it.
+- [Reploid X.0](https://reploidxz.svssolucoes.com.br) — an independent bilingual journal
+  on science, technology and philosophy, where the practical guides are published.
+
+Neither depends on this kit, and this kit depends on neither.
 
 ## License
 

@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 310" width="840" height="310" role="img" aria-labelledby="t d">
+  <title id="t">The problem MCP Loadout Kit addresses</title>
+  <desc id="d">On the left, the same MCP server described by hand in three different client configuration files, each with a live token pasted into it, so every change has to be made three times. On the right, the server described once in a capsule file that names the environment variable instead of holding the token, and one build command writing a configuration for each client, with the token left as an environment reference in all of them.</desc>
+  <style>
+    .h{font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;font-size:11px;font-weight:700;letter-spacing:.1em;fill:#8B949E}
+    .m{font-family:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;font-size:12px;fill:#E6EDF3}
+    .f{font-family:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;font-size:11px;fill:#79C0FF}
+    .xs{font-family:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;font-size:10.5px;fill:#C9D1D9}
+    .s{font-family:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;font-size:10.5px;fill:#8B949E}
+    .ok{fill:#3FB950}.no{fill:#F85149}
+  </style>
+  <defs>
+    <marker id="ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#58A6FF"/>
+    </marker>
+  </defs>
+
+  <rect width="840" height="310" rx="10" fill="#0D1117"/>
+  <rect x="0.5" y="0.5" width="839" height="309" rx="9.5" fill="none" stroke="#30363D"/>
+
+  <text class="h" x="14" y="28">BEFORE — ONE SERVER, EDITED BY HAND IN EVERY CLIENT</text>
+  <text class="h" x="436" y="28">AFTER — ONE LIBRARY, ONE COMMAND</text>
+
+  <!-- before -->
+  <rect x="14" y="40" width="390" height="256" rx="8" fill="#161B22" stroke="#30363D"/>
+
+  <rect x="26" y="56" width="366" height="62" rx="6" fill="#0D1117" stroke="#30363D"/>
+  <text class="f" x="40" y="76">claude_desktop_config.json</text>
+  <text class="xs" x="40" y="94" xml:space="preserve">"url": "https://mcp.example.com/weather"</text>
+  <text class="xs" x="40" y="110" xml:space="preserve">"token": <tspan class="no">"sk-live-7f3a2c91…"</tspan></text>
+
+  <rect x="26" y="126" width="366" height="62" rx="6" fill="#0D1117" stroke="#30363D"/>
+  <text class="f" x="40" y="146">another-client/settings.json</text>
+  <text class="xs" x="40" y="164" xml:space="preserve">"url": "https://mcp.example.com/weather"</text>
+  <text class="xs" x="40" y="180" xml:space="preserve">"token": <tspan class="no">"sk-live-7f3a2c91…"</tspan></text>
+
+  <rect x="26" y="196" width="366" height="62" rx="6" fill="#0D1117" stroke="#30363D"/>
+  <text class="f" x="40" y="216">scripts/agent-b.json</text>
+  <text class="xs" x="40" y="234" xml:space="preserve">"url": "https://mcp.example.com/weather"</text>
+  <text class="xs" x="40" y="250" xml:space="preserve">"token": <tspan class="no">"sk-live-7f3a2c91…"</tspan></text>
+
+  <text class="s" x="26" y="288">change the URL once and you change it three times</text>
+
+  <line x1="408" y1="168" x2="430" y2="168" stroke="#58A6FF" stroke-width="1.6" marker-end="url(#ar2)"/>
+
+  <!-- after -->
+  <rect x="436" y="40" width="390" height="256" rx="8" fill="#161B22" stroke="#30363D"/>
+
+  <rect x="448" y="56" width="366" height="62" rx="6" fill="#0D1117" stroke="#30363D"/>
+  <text class="f" x="462" y="76">capsules/example-weather.json</text>
+  <text class="xs" x="462" y="94" xml:space="preserve">"url": "https://mcp.example.com/weather"</text>
+  <text class="xs" x="462" y="110" xml:space="preserve">"tokenEnv": <tspan class="ok">"WEATHER_MCP_TOKEN"</tspan></text>
+
+  <line x1="631" y1="120" x2="631" y2="140" stroke="#58A6FF" stroke-width="1.6" marker-end="url(#ar2)"/>
+
+  <rect x="448" y="144" width="366" height="34" rx="6" fill="#0D1117" stroke="#30363D"/>
+  <text class="m" x="462" y="166" xml:space="preserve"><tspan fill="#58A6FF">$ </tspan><tspan>mcp-loadout-kit build research</tspan></text>
+
+  <line x1="631" y1="180" x2="631" y2="196" stroke="#58A6FF" stroke-width="1.6" marker-end="url(#ar2)"/>
+
+  <rect x="448" y="200" width="366" height="22" rx="4" fill="#0D1117" stroke="#30363D"/>
+  <text class="xs" x="462" y="215" xml:space="preserve">--target claude    <tspan class="ok">${WEATHER_MCP_TOKEN}</tspan></text>
+
+  <rect x="448" y="226" width="366" height="22" rx="4" fill="#0D1117" stroke="#30363D"/>
+  <text class="xs" x="462" y="241" xml:space="preserve">--target chatgpt   <tspan class="ok">${WEATHER_MCP_TOKEN}</tspan></text>
+
+  <rect x="448" y="252" width="366" height="22" rx="4" fill="#0D1117" stroke="#30363D"/>
+  <text class="xs" x="462" y="267" xml:space="preserve">--target generic   <tspan class="ok">${WEATHER_MCP_TOKEN}</tspan></text>
+
+  <text class="s" x="448" y="288">described once · generated per client · no token anywhere</text>
+</svg>
