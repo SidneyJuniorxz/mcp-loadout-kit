@@ -1,0 +1,10 @@
+{
+  "id": "example-weather",
+  "name": "Weather",
+  "category": "data",
+  "description": "Forecast and current conditions for a place, over a remote server.",
+  "transport": { "type": "http", "url": "https://mcp.example.com/weather" },
+  "auth": { "type": "bearer", "tokenEnv": "WEATHER_MCP_TOKEN" },
+  "scopes": ["weather:read"],
+  "tools": ["current_conditions", "forecast"]
+}

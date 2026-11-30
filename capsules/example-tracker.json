@@ -1,0 +1,10 @@
+{
+  "id": "example-tracker",
+  "name": "Issue tracker",
+  "category": "work",
+  "description": "List, open and comment on issues in a project tracker.",
+  "transport": { "type": "http", "url": "https://mcp.example.com/tracker" },
+  "auth": { "type": "oauth" },
+  "scopes": ["issues:read", "issues:write", "comments:write"],
+  "tools": ["search_issues", "get_issue", "create_issue", "comment"]
+}

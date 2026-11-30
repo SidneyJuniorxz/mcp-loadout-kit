@@ -1,0 +1,10 @@
+{
+  "id": "example-notes",
+  "name": "Notes",
+  "category": "memory",
+  "description": "Read and write plain-text notes in a folder on this machine.",
+  "transport": { "type": "stdio", "command": "npx", "args": ["-y", "@example/notes-mcp"] },
+  "env": { "NOTES_DIR": { "description": "folder the notes live in", "required": true } },
+  "scopes": ["notes:read", "notes:write"],
+  "tools": ["list_notes", "read_note", "write_note"]
+}

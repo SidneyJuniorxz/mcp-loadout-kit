@@ -1,0 +1,10 @@
+{
+  "name": "research",
+  "description": "Reading and note-taking. Nothing in this loadout can change a tracker or run code.",
+  "agentId": "research-agent",
+  "capsules": [
+    { "id": "example-notes", "scopes": ["notes:read", "notes:write"] },
+    { "id": "example-weather" },
+    { "id": "example-tracker", "scopes": ["issues:read"], "tools": ["search_issues", "get_issue"] }
+  ]
+}

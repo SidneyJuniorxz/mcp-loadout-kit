@@ -1,0 +1,9 @@
+{
+  "id": "example-sandbox",
+  "name": "Code sandbox",
+  "category": "dev",
+  "description": "Run a snippet in a throwaway container and return its output.",
+  "transport": { "type": "stdio", "command": "uvx", "args": ["example-sandbox-mcp"] },
+  "scopes": ["sandbox:run"],
+  "tools": ["run_snippet", "list_runtimes"]
+}

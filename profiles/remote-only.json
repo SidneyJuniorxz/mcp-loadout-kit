@@ -1,0 +1,6 @@
+{
+  "name": "remote-only",
+  "description": "Everything a browser-based client can reach. Local stdio capsules are reported and skipped.",
+  "agentId": "web-agent",
+  "capsules": ["example-weather", "example-tracker", "example-sandbox"]
+}
